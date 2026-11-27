@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
     <title>工事写真整理</title>
-    <script type="module" crossorigin src="./assets/index-Czu_n_Ct.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DDDPLjat.css">
+    <script type="module" crossorigin src="./assets/index-coXbm1Vn.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index--coZgYvh.css">
   </head>
   <body>
     <header class="site-header">
@@ -50,10 +50,25 @@
           <p>取り込んだ写真がここに表示されます</p>
         </div>
         <div id="workspace-tools" class="workspace-tools" hidden>
+          <div class="sheet-bar">
+            <div id="sheet-tabs" class="sheet-tabs" role="group" aria-label="表示する掲載シート"></div>
+            <button id="sheet-new" class="button secondary small" type="button">＋ シート追加</button>
+            <details id="sheet-settings">
+              <summary>シート管理</summary>
+              <div id="sheet-controls" class="tool-line">
+                <label>管理するシート<select id="sheet-manage"></select></label>
+                <button id="sheet-rename" class="button secondary small" type="button">名前を変更</button>
+                <button id="sheet-up" class="button secondary small" type="button">シートを上へ</button>
+                <button id="sheet-down" class="button secondary small" type="button">シートを下へ</button>
+                <button id="sheet-remove" class="button text-button small" type="button">シートを削除</button>
+              </div>
+            </details>
+          </div>
           <div class="tool-line mode-switch" aria-label="表示モード">
             <button data-mode="edit" class="button secondary small" type="button" aria-pressed="true">編集一覧</button>
             <button data-mode="gallery" class="button secondary small" type="button" aria-pressed="false">写真一覧</button>
             <button data-mode="sheet" class="button secondary small" type="button" aria-pressed="false">シート別表示</button>
+            <label>表示密度<select id="density"><option value="compact">コンパクト</option><option value="standard" selected>標準</option><option value="large">大きめ</option></select></label>
             <label id="group-label" hidden><input id="group-similar" type="checkbox" checked>同種写真をまとめる</label>
             <span id="adoption-count" role="status"></span>
           </div>
@@ -62,7 +77,6 @@
             <label>検索<input id="search" type="search" autocomplete="off"></label>
             <label>読み取り<select id="ocr-filter"><option value="">すべて</option><option value="waiting">OCR未実施</option><option value="review">要確認</option></select></label>
             <label>採用<select id="adoption-filter"><option value="">すべて</option><option value="accepted">採用のみ</option><option value="rejected">不採用のみ</option></select></label>
-            <label>掲載シート<select id="sheet-filter" aria-label="掲載シートで絞り込む"></select></label>
             <label>空欄<select id="blank-filter"><option value="">指定なし</option><option value="place">工事場所</option><option value="content">写真内容</option><option value="condition">状態</option></select></label>
           </div>
           <div class="tool-line">
@@ -70,17 +84,14 @@
             <button id="clear-selection" class="button text-button small" type="button">選択を解除</button>
             <button id="move-selected-up" class="button secondary small" type="button">選択を上へ</button>
             <button id="move-selected-down" class="button secondary small" type="button">選択を下へ</button>
+            <button id="sort-condition" class="button secondary small" type="button" title="表示中の写真を掲載シート・写真内容ごとに並べ替えます">表示中を状態順に並べ替え</button>
             <span id="selection-count" role="status"></span>
             <button id="bulk-open" class="button secondary small" type="button">一括編集</button>
             <button id="undo" class="button secondary small" type="button">元に戻す</button>
           </div>
-          <div id="sheet-controls" class="tool-line" hidden>
-            <label>管理するシート<select id="sheet-manage"></select></label>
-            <button id="sheet-new" class="button secondary small" type="button">新規シート</button>
-            <button id="sheet-rename" class="button secondary small" type="button">名前を変更</button>
-            <button id="sheet-up" class="button secondary small" type="button">シートを上へ</button>
-            <button id="sheet-down" class="button secondary small" type="button">シートを下へ</button>
-            <button id="sheet-remove" class="button text-button small" type="button">シートを削除</button>
+          <div id="quick-sheet-move" class="tool-line quick-sheet-move" hidden>
+            <label>選択写真の掲載先<select id="move-sheet-target"></select></label>
+            <button id="move-sheet-apply" class="button secondary small" type="button" disabled>移動</button>
           </div>
           <div class="tool-line export-actions">
             <button id="excel-open" class="button primary small" type="button">Excel写真台帳を出力</button>
@@ -88,7 +99,8 @@
           </div>
           <p id="workspace-message" class="results-summary" role="status"></p>
         </div>
-        <ol id="photo-list" class="photo-list"></ol>
+        <p id="no-matching-photos" class="empty-state" hidden>表示条件に該当する写真はありません。</p>
+        <ol id="photo-list" class="photo-list" data-density="standard"></ol>
       </section>
     </main>
 
@@ -119,6 +131,7 @@
             <label>掲載シート<select class="row-sheet"></select></label>
           </div>
           <p class="gallery-caption" hidden></p>
+          <p class="card-sheet" hidden></p>
           <div class="photo-footer">
             <div class="photo-feedback">
               <p class="photo-message" hidden></p>
