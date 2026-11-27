@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>工事写真の読み取り｜工事写真整理</title>
+    <script type="module" crossorigin src="./assets/index-BiJbgdR-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BjCSAZEI.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand"><span class="brand-icon" aria-hidden="true"></span>工事写真整理</div>
+        <span class="privacy"><span class="lock-icon" aria-hidden="true"></span>ブラウザ内処理</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="intro">
+        <h1>工事写真の読み取り</h1>
+        <p>電子看板から工事場所・写真内容・状態を読み取ります。</p>
+      </div>
+
+      <section class="import-panel" aria-labelledby="import-title">
+        <h2 id="import-title">写真の取り込み</h2>
+        <div id="drop-zone" class="drop-zone">
+          <span class="upload-icon" aria-hidden="true"><span>↑</span></span>
+          <div class="drop-copy">
+            <strong>写真をここにドロップ</strong>
+            <p>JPG、JPEG、PNG · 複数選択可</p>
+          </div>
+          <button id="pick-files" class="button primary" type="button">写真を選択</button>
+          <input id="file-picker" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>
+        </div>
+        <p id="import-message" class="import-message" role="status" hidden></p>
+      </section>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div class="results-title">
+            <h2 id="results-title">読み取り結果</h2>
+            <span id="photo-count" class="count">0 枚</span>
+          </div>
+          <button id="read-all" class="button secondary" type="button" disabled>まとめて読み取る</button>
+        </div>
+        <p id="results-summary" class="results-summary" role="status"></p>
+        <div id="empty-state" class="empty-state">
+          <span class="empty-icon" aria-hidden="true"><span></span></span>
+          <p>取り込んだ写真がここに表示されます</p>
+        </div>
+        <ol id="photo-list" class="photo-list"></ol>
+      </section>
+    </main>
+
+    <template id="photo-row">
+      <li class="photo-card">
+        <div class="photo-side">
+          <div class="thumbnail">
+            <span class="thumbnail-placeholder">プレビュー準備中</span>
+            <img alt="" decoding="async" loading="lazy" hidden>
+          </div>
+          <div class="order-controls">
+            <span class="position"></span>
+            <button class="button icon-button" data-action="up" type="button" aria-label="上へ移動" title="上へ移動">↑</button>
+            <button class="button icon-button" data-action="down" type="button" aria-label="下へ移動" title="下へ移動">↓</button>
+          </div>
+        </div>
+        <div class="photo-body">
+          <div class="photo-header">
+            <h3 class="photo-name"></h3>
+            <span class="badge photo-status"></span>
+          </div>
+          <div class="photo-fields">
+            <label>工事場所<input data-field="place" type="text" spellcheck="false" autocomplete="off"></label>
+            <label>写真内容<input data-field="content" type="text" spellcheck="false" autocomplete="off"></label>
+            <label>状態<input data-field="condition" type="text" spellcheck="false" autocomplete="off"></label>
+          </div>
+          <div class="photo-footer">
+            <div class="photo-feedback">
+              <p class="photo-message" hidden></p>
+              <div class="photo-progress" hidden>
+                <progress max="100" value="0" aria-label="写真の読み取り進捗"></progress>
+                <span class="percentage" aria-hidden="true">0%</span>
+              </div>
+            </div>
+            <div class="photo-actions">
+              <button class="button secondary small" data-action="read" type="button">自動で読む</button>
+              <button class="button secondary small" data-action="crop" type="button">範囲指定</button>
+              <button class="button text-button small" data-action="remove" type="button">一覧から外す</button>
+            </div>
+          </div>
+          <details class="raw-ocr" hidden>
+            <summary>OCRテキストを表示</summary>
+            <pre></pre>
+          </details>
+        </div>
+      </li>
+    </template>
+
+    <dialog id="crop-dialog" aria-labelledby="crop-title">
+      <div class="dialog-inner">
+        <div class="dialog-heading">
+          <h2 id="crop-title">看板の範囲指定</h2>
+          <button id="close-crop" class="button icon-button" type="button" aria-label="閉じる" title="閉じる">×</button>
+        </div>
+        <p id="crop-file" class="crop-file"></p>
+        <p id="crop-help">写真上で、看板全体をドラッグして囲んでください。</p>
+        <p id="crop-error" class="import-message" role="status" hidden></p>
+        <div class="crop-frame">
+          <div id="crop-stage" class="crop-stage">
+            <img id="crop-image" alt="範囲指定する工事写真" draggable="false" hidden>
+            <div id="crop-selection" class="crop-selection" aria-hidden="true" hidden></div>
+          </div>
+        </div>
+        <details class="crop-coordinates">
+          <summary>数値で範囲を指定</summary>
+          <div class="coordinates">
+            <label>左 (%)<input id="crop-left" type="number" min="0" max="100" step="0.1"></label>
+            <label>上 (%)<input id="crop-top" type="number" min="0" max="100" step="0.1"></label>
+            <label>右 (%)<input id="crop-right" type="number" min="0" max="100" step="0.1"></label>
+            <label>下 (%)<input id="crop-bottom" type="number" min="0" max="100" step="0.1"></label>
+          </div>
+        </details>
+        <div class="dialog-actions">
+          <button id="cancel-crop" class="button secondary" type="button">キャンセル</button>
+          <button id="apply-crop" class="button primary" type="button" disabled>この範囲を読み取る</button>
+        </div>
+      </div>
+    </dialog>
+
+  </body>
+</html>
