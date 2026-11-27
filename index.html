@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
     <title>工事写真整理</title>
-    <script type="module" crossorigin src="./assets/index-CjrJOCjC.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DkHUKkUX.css">
+    <script type="module" crossorigin src="./assets/index-CRf_C40Q.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DKY2Npri.css">
   </head>
   <body>
     <header class="site-header">
@@ -107,19 +107,7 @@
             <label>空欄<select id="blank-filter"><option value="">指定なし</option><option value="place">工事場所</option><option value="content">写真内容</option><option value="condition">状態</option></select></label>
           </div>
           <div class="tool-line">
-            <button id="select-visible" class="button secondary small" type="button">表示中を全選択</button>
             <button id="sort-condition" class="button secondary small" type="button" title="表示中の写真を掲載シート・写真内容ごとに並べ替えます">表示中を状態順に並べ替え</button>
-            <span id="selection-count" role="status"></span>
-          </div>
-          <div id="selected-actions" class="tool-line" hidden>
-            <button id="bulk-open" class="button primary small" type="button">一括編集</button>
-            <button id="move-selected-up" class="button secondary small" type="button">選択を上へ</button>
-            <button id="move-selected-down" class="button secondary small" type="button">選択を下へ</button>
-            <button id="clear-selection" class="button text-button small" type="button">選択を解除</button>
-          </div>
-          <div id="quick-sheet-move" class="tool-line quick-sheet-move" hidden>
-            <label>選択写真の掲載先<select id="move-sheet-target"></select></label>
-            <button id="move-sheet-apply" class="button secondary small" type="button" disabled>移動</button>
           </div>
         </div>
         <p id="no-matching-photos" class="empty-state" hidden>表示条件に該当する写真はありません。</p>
@@ -131,15 +119,6 @@
                 <p id="classification-scope" class="classification-scope" role="status"></p>
               </div>
               <button id="auto-sheets-open" class="button secondary small" type="button">写真内容からシートを作成</button>
-            </div>
-            <div class="group-assignment">
-              <p id="group-move-count" class="results-summary" role="status"></p>
-              <div class="tool-line">
-                <label>選択写真の掲載先<select id="group-destination"></select></label>
-                <label id="group-new-name-label" hidden>新しいシート名<input id="group-new-name" type="text" autocomplete="off"></label>
-                <button id="group-move" class="button primary small" type="button" disabled>振り分け</button>
-              </div>
-              <p id="group-move-note" class="results-summary" role="status"></p>
             </div>
             <div id="content-groups" class="content-groups"></div>
             <p id="classification-empty" class="results-summary" hidden>表示条件に該当する写真はありません。</p>
@@ -157,20 +136,52 @@
       </section>
     </main>
 
-    <footer id="output-bar" tabindex="-1" aria-label="プレビュー・出力">
+    <footer id="output-bar" tabindex="-1" aria-label="写真の操作・プレビュー・出力">
+      <div id="selection-tools" class="selection-tools" role="group" aria-label="選択した写真の操作" hidden>
+        <div class="container selection-inner">
+          <div class="selection-context">
+            <span id="selection-count" role="status"></span>
+            <div class="selection-actions">
+              <button id="select-visible" class="button secondary small" type="button" title="検索・絞り込み・掲載シートに該当する写真を選択します。折りたたんだグループ内の写真も含みます。" aria-keyshortcuts="Control+A Meta+A">表示中を全選択</button>
+              <button id="clear-selection" class="button text-button small" type="button" aria-keyshortcuts="Escape" hidden>選択を解除</button>
+            </div>
+          </div>
+          <details id="selection-panel" hidden>
+            <summary class="button primary small">選択操作</summary>
+            <div id="selected-actions" class="selection-actions">
+              <button id="quick-content-open" class="button primary small" type="button">写真内容を変更</button>
+              <button id="quick-condition-open" class="button secondary small" type="button">状態を変更</button>
+              <button id="move-sheet-open" class="button secondary small" type="button">掲載シートへ移動</button>
+              <button id="sheet-new-from-selection" class="button secondary small" type="button">新しい掲載シートを作成</button>
+              <button id="adopt-selected" class="button secondary small" type="button">採用</button>
+              <button id="reject-selected" class="button secondary small" type="button">不採用</button>
+              <details id="selection-more">
+                <summary class="button secondary small">その他の操作</summary>
+                <div class="selection-menu">
+                  <button id="bulk-open" class="button secondary small" type="button">一括編集</button>
+                  <button id="move-selected-up" class="button secondary small" type="button">選択を上へ</button>
+                  <button id="move-selected-down" class="button secondary small" type="button">選択を下へ</button>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+      </div>
       <div class="container output-inner">
-        <div class="output-summary" role="status">
-          <span id="adoption-count">全 0 枚 · 採用 0 枚 · 不採用 0 枚</span>
-          <strong id="output-page-count">Excel 0 ページ</strong>
+        <div class="output-status">
+          <div class="output-summary" role="status">
+            <span id="adoption-count">全 0 枚 · 採用 0 枚 · 不採用 0 枚</span>
+            <strong id="output-page-count">Excel 0 ページ</strong>
+          </div>
+          <div id="workspace-feedback" class="tool-line output-feedback" hidden>
+            <p id="workspace-message" role="status"></p>
+            <button id="undo" class="button secondary small" type="button" disabled>元に戻す</button>
+          </div>
         </div>
         <div class="tool-line output-actions">
           <button id="ledger-preview-open" class="button primary" type="button" disabled>台帳プレビュー</button>
           <button id="excel-open" class="button secondary output-format" type="button" disabled><span>工事写真台帳を作成</span><small>Excel形式（.xlsx）</small></button>
           <button id="zip-open" class="button secondary output-format" type="button" disabled><span>整理済み写真を保存</span><small>リネーム・フォルダ分類（ZIP）</small></button>
-        </div>
-        <div id="workspace-feedback" class="tool-line output-feedback" hidden>
-          <p id="workspace-message" role="status"></p>
-          <button id="undo" class="button secondary small" type="button" disabled>元に戻す</button>
         </div>
       </div>
     </footer>
@@ -193,8 +204,10 @@
     </template>
 
     <template id="content-photo-template">
-      <li class="content-photo">
-        <button class="thumbnail" type="button"><span class="thumbnail-placeholder">プレビューなし</span><img alt="" loading="lazy" decoding="async" hidden></button>
+      <li class="content-photo" tabindex="-1">
+        <div class="thumbnail"><span class="thumbnail-placeholder">プレビューなし</span><img alt="" loading="lazy" decoding="async" hidden>
+          <button class="button secondary small photo-expand" type="button">拡大</button>
+        </div>
         <label class="photo-select"><input type="checkbox" class="content-photo-select">選択</label>
         <strong class="content-photo-name"></strong>
         <span class="content-photo-metadata"></span>
@@ -203,12 +216,13 @@
     </template>
 
     <template id="photo-row">
-      <li class="photo-card">
+      <li class="photo-card" tabindex="-1">
         <div class="photo-side">
-          <button class="thumbnail" type="button" aria-label="写真を拡大">
+          <div class="thumbnail">
             <span class="thumbnail-placeholder">プレビュー準備中</span>
             <img alt="" decoding="async" loading="lazy" hidden>
-          </button>
+            <button class="button secondary small photo-expand" type="button">拡大</button>
+          </div>
           <div class="order-controls">
             <span class="position"></span><span class="drag-handle" draggable="true" title="ドラッグで写真を移動" aria-hidden="true">⠿</span>
             <button class="button icon-button" data-action="up" type="button" aria-label="上へ移動" title="上へ移動">↑</button>
@@ -272,6 +286,24 @@
         <label id="bulk-find-label" hidden>検索する文字列<input id="bulk-find" type="text"></label>
         <label id="bulk-value-label" hidden>入力する値<input id="bulk-value" type="text"></label>
         <div class="dialog-actions"><button id="bulk-apply" class="button primary" type="button" disabled>適用</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="quick-edit-dialog" class="compact-dialog" aria-labelledby="quick-edit-title" aria-describedby="quick-edit-count">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="quick-edit-title"></h2><button id="quick-edit-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <p id="quick-edit-count" class="selection-hint"></p>
+        <p id="quick-edit-hint" class="selection-hint" hidden>複数の値が混在しています。新しい値を入力してください。</p>
+        <label><span id="quick-edit-label"></span><input id="quick-edit-value" type="text" autocomplete="off" spellcheck="false"></label>
+        <div class="dialog-actions"><button id="quick-edit-apply" class="button primary" type="button" disabled>適用</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="move-sheet-dialog" class="compact-dialog" aria-labelledby="move-sheet-title" aria-describedby="move-sheet-count">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="move-sheet-title">掲載シートへ移動</h2><button id="move-sheet-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <p id="move-sheet-count" class="selection-hint"></p>
+        <ul id="move-sheet-choices" class="sheet-choices" aria-label="移動先"></ul>
       </div>
     </dialog>
 
@@ -350,9 +382,10 @@
       </div>
     </dialog>
 
-    <dialog id="sheet-dialog" aria-labelledby="sheet-title">
+    <dialog id="sheet-dialog" class="compact-dialog" aria-labelledby="sheet-title">
       <div class="dialog-inner">
         <div class="dialog-heading"><h2 id="sheet-title">掲載シート</h2><button id="sheet-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <p id="sheet-target-count" class="selection-hint" hidden></p>
         <label>シート名<input id="sheet-name" type="text" autocomplete="off"></label>
         <p id="sheet-error" class="import-message" role="status"></p>
         <div class="dialog-actions"><button id="sheet-save" class="button primary" type="button">保存</button></div>
