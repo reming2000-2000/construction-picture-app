@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
     <title>工事写真整理</title>
-    <script type="module" crossorigin src="./assets/index-CuWKWvha.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BbrjQDlo.css">
+    <script type="module" crossorigin src="./assets/index-CjrJOCjC.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DkHUKkUX.css">
   </head>
   <body>
     <header class="site-header">
@@ -95,7 +95,8 @@
             <button data-mode="edit" class="button secondary small" type="button" aria-pressed="true">編集一覧</button>
             <button data-mode="gallery" class="button secondary small" type="button" aria-pressed="false">写真一覧</button>
             <button data-mode="sheet" class="button secondary small" type="button" aria-pressed="false">シート別表示</button>
-            <label>表示密度<select id="density"><option value="compact">コンパクト</option><option value="standard" selected>標準</option><option value="large">大きめ</option></select></label>
+            <button data-mode="classify" class="button secondary small" type="button" aria-pressed="false">グループ分類</button>
+            <label id="density-label">表示密度<select id="density"><option value="compact">コンパクト</option><option value="standard" selected>標準</option><option value="large">大きめ</option></select></label>
             <label id="group-label" hidden><input id="group-similar" type="checkbox" checked>同種写真をまとめる</label>
           </div>
           <div class="tool-line filters">
@@ -122,6 +123,36 @@
           </div>
         </div>
         <p id="no-matching-photos" class="empty-state" hidden>表示条件に該当する写真はありません。</p>
+        <section id="classification" class="classification" aria-labelledby="content-groups-title" hidden>
+          <div class="classification-pane">
+            <div class="classification-heading">
+              <div>
+                <h3 id="content-groups-title">写真内容のグループ</h3>
+                <p id="classification-scope" class="classification-scope" role="status"></p>
+              </div>
+              <button id="auto-sheets-open" class="button secondary small" type="button">写真内容からシートを作成</button>
+            </div>
+            <div class="group-assignment">
+              <p id="group-move-count" class="results-summary" role="status"></p>
+              <div class="tool-line">
+                <label>選択写真の掲載先<select id="group-destination"></select></label>
+                <label id="group-new-name-label" hidden>新しいシート名<input id="group-new-name" type="text" autocomplete="off"></label>
+                <button id="group-move" class="button primary small" type="button" disabled>振り分け</button>
+              </div>
+              <p id="group-move-note" class="results-summary" role="status"></p>
+            </div>
+            <div id="content-groups" class="content-groups"></div>
+            <p id="classification-empty" class="results-summary" hidden>表示条件に該当する写真はありません。</p>
+          </div>
+          <div class="classification-pane classification-sheet-pane">
+            <h3>掲載シート</h3>
+            <p id="classification-count" class="results-summary" role="status"></p>
+            <p id="classification-no-sheets" class="results-summary">掲載シートがまだありません。</p>
+            <p id="classification-merge-help" class="classification-scope">シート名で表示を切り替え、チェックで統合元を選びます。</p>
+            <ul id="classification-sheets" class="classification-sheets"></ul>
+            <button id="merge-sheets-open" class="button secondary small" type="button" disabled>選択したシートを統合</button>
+          </div>
+        </section>
         <ol id="photo-list" class="photo-list" data-density="standard"></ol>
       </section>
     </main>
@@ -134,8 +165,8 @@
         </div>
         <div class="tool-line output-actions">
           <button id="ledger-preview-open" class="button primary" type="button" disabled>台帳プレビュー</button>
-          <button id="excel-open" class="button secondary" type="button" disabled>Excel出力</button>
-          <button id="zip-open" class="button secondary" type="button" disabled>ZIP出力</button>
+          <button id="excel-open" class="button secondary output-format" type="button" disabled><span>工事写真台帳を作成</span><small>Excel形式（.xlsx）</small></button>
+          <button id="zip-open" class="button secondary output-format" type="button" disabled><span>整理済み写真を保存</span><small>リネーム・フォルダ分類（ZIP）</small></button>
         </div>
         <div id="workspace-feedback" class="tool-line output-feedback" hidden>
           <p id="workspace-message" role="status"></p>
@@ -143,6 +174,33 @@
         </div>
       </div>
     </footer>
+
+    <template id="content-group-template">
+      <article class="content-group">
+        <input class="content-group-select" type="checkbox">
+        <details>
+          <summary>
+            <strong class="content-group-title"></strong>
+            <span class="content-group-count"></span>
+          </summary>
+          <div class="tool-line content-group-actions">
+            <button type="button" class="button secondary small content-adopt">グループを採用</button>
+            <button type="button" class="button secondary small content-reject">グループを不採用</button>
+          </div>
+          <ul class="content-photo-list"></ul>
+        </details>
+      </article>
+    </template>
+
+    <template id="content-photo-template">
+      <li class="content-photo">
+        <button class="thumbnail" type="button"><span class="thumbnail-placeholder">プレビューなし</span><img alt="" loading="lazy" decoding="async" hidden></button>
+        <label class="photo-select"><input type="checkbox" class="content-photo-select">選択</label>
+        <strong class="content-photo-name"></strong>
+        <span class="content-photo-metadata"></span>
+        <label class="photo-adoption"><input class="content-photo-adoption" type="checkbox">台帳に採用</label>
+      </li>
+    </template>
 
     <template id="photo-row">
       <li class="photo-card">
@@ -219,11 +277,13 @@
 
     <dialog id="zip-dialog" aria-labelledby="zip-title">
       <div class="dialog-inner">
-        <div class="dialog-heading"><h2 id="zip-title">ZIP出力の確認</h2><button id="zip-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
-        <div class="tool-line">
-          <label>対象写真<select id="zip-target"><option value="">全写真</option><option value="accepted">採用写真のみ</option><option value="rejected">不採用写真のみ</option></select></label>
-          <label>フォルダ<select id="zip-folders"><option value="">同じフォルダにまとめる</option><option value="sheet">掲載シートごとに分ける</option></select></label>
+        <div class="dialog-heading"><h2 id="zip-title">整理済み写真の保存</h2><button id="zip-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <div class="tool-line zip-settings">
+          <label>対象写真<select id="zip-target"><option value="" selected>全写真（不採用写真も保存）</option><option value="accepted">採用写真のみ</option><option value="rejected">不採用写真のみ</option></select></label>
+          <label class="zip-option"><input id="zip-folders" type="checkbox" checked>分類ごとにフォルダを分ける</label>
+          <label class="zip-option"><input id="zip-rename" type="checkbox" checked>ファイル名を変更する</label>
         </div>
+        <p id="zip-original-note" class="results-summary" hidden>元の名前を使用します。保存先で使えない名前と重複だけを調整します。</p>
         <p id="zip-count" class="results-summary"></p>
         <ol id="zip-entries" class="zip-entries"></ol>
         <p id="zip-message" class="results-summary" role="status"></p>
@@ -259,12 +319,34 @@
 
     <dialog id="excel-dialog" aria-labelledby="excel-title">
       <div class="dialog-inner">
-        <div class="dialog-heading"><h2 id="excel-title">Excel出力の確認</h2><button id="excel-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <div class="dialog-heading"><h2 id="excel-title">工事写真台帳の出力確認</h2><button id="excel-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
         <p id="excel-count"></p>
         <ul id="excel-pages" class="export-list"></ul>
         <p id="excel-check" class="results-summary"></p>
         <p id="excel-message" class="results-summary" role="status"></p>
         <div class="dialog-actions"><button id="excel-save" class="button primary" type="button">Excelをダウンロード</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="auto-sheets-dialog" aria-labelledby="auto-sheets-title">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="auto-sheets-title">写真内容からシートを作成</h2><button id="auto-sheets-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <p>すべての未分類写真から、写真内容が入力されているものを振り分けます。</p>
+        <label class="classification-checkbox"><input id="auto-sheets-reuse" type="checkbox">同名の既存シートにも追加する</label>
+        <p id="auto-sheets-count" class="results-summary" role="status"></p>
+        <ul id="auto-sheets-list" class="export-list"></ul>
+        <div class="dialog-actions"><button id="auto-sheets-apply" class="button primary" type="button">確認して振り分ける</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="merge-sheets-dialog" aria-labelledby="merge-sheets-title">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="merge-sheets-title">掲載シートを統合</h2><button id="merge-sheets-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <label>統合先<select id="merge-sheets-target"></select></label>
+        <p id="merge-sheets-count" class="results-summary" role="status"></p>
+        <p>移動後に取り除くシート</p>
+        <ul id="merge-sheets-sources" class="export-list"></ul>
+        <div class="dialog-actions"><button id="merge-sheets-apply" class="button primary" type="button" disabled>統合する</button></div>
       </div>
     </dialog>
 
