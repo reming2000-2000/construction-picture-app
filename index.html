@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-    <title>工事写真の読み取り｜工事写真整理</title>
-    <script type="module" crossorigin src="./assets/index-BiJbgdR-.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BjCSAZEI.css">
+    <title>工事写真整理</title>
+    <script type="module" crossorigin src="./assets/index-Czu_n_Ct.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DDDPLjat.css">
   </head>
   <body>
     <header class="site-header">
@@ -18,8 +18,8 @@
 
     <main class="container">
       <div class="intro">
-        <h1>工事写真の読み取り</h1>
-        <p>電子看板から工事場所・写真内容・状態を読み取ります。</p>
+        <h1>工事写真整理</h1>
+        <p>写真を読み取り、編集・選別して工事写真台帳を作成します。</p>
       </div>
 
       <section class="import-panel" aria-labelledby="import-title">
@@ -49,6 +49,45 @@
           <span class="empty-icon" aria-hidden="true"><span></span></span>
           <p>取り込んだ写真がここに表示されます</p>
         </div>
+        <div id="workspace-tools" class="workspace-tools" hidden>
+          <div class="tool-line mode-switch" aria-label="表示モード">
+            <button data-mode="edit" class="button secondary small" type="button" aria-pressed="true">編集一覧</button>
+            <button data-mode="gallery" class="button secondary small" type="button" aria-pressed="false">写真一覧</button>
+            <button data-mode="sheet" class="button secondary small" type="button" aria-pressed="false">シート別表示</button>
+            <label id="group-label" hidden><input id="group-similar" type="checkbox" checked>同種写真をまとめる</label>
+            <span id="adoption-count" role="status"></span>
+          </div>
+          <div class="tool-line filters">
+            <label>検索対象<select id="search-field"><option value="">すべての項目</option><option value="place">工事場所</option><option value="content">写真内容</option><option value="condition">状態</option></select></label>
+            <label>検索<input id="search" type="search" autocomplete="off"></label>
+            <label>読み取り<select id="ocr-filter"><option value="">すべて</option><option value="waiting">OCR未実施</option><option value="review">要確認</option></select></label>
+            <label>採用<select id="adoption-filter"><option value="">すべて</option><option value="accepted">採用のみ</option><option value="rejected">不採用のみ</option></select></label>
+            <label>掲載シート<select id="sheet-filter" aria-label="掲載シートで絞り込む"></select></label>
+            <label>空欄<select id="blank-filter"><option value="">指定なし</option><option value="place">工事場所</option><option value="content">写真内容</option><option value="condition">状態</option></select></label>
+          </div>
+          <div class="tool-line">
+            <button id="select-visible" class="button secondary small" type="button">表示中を全選択</button>
+            <button id="clear-selection" class="button text-button small" type="button">選択を解除</button>
+            <button id="move-selected-up" class="button secondary small" type="button">選択を上へ</button>
+            <button id="move-selected-down" class="button secondary small" type="button">選択を下へ</button>
+            <span id="selection-count" role="status"></span>
+            <button id="bulk-open" class="button secondary small" type="button">一括編集</button>
+            <button id="undo" class="button secondary small" type="button">元に戻す</button>
+          </div>
+          <div id="sheet-controls" class="tool-line" hidden>
+            <label>管理するシート<select id="sheet-manage"></select></label>
+            <button id="sheet-new" class="button secondary small" type="button">新規シート</button>
+            <button id="sheet-rename" class="button secondary small" type="button">名前を変更</button>
+            <button id="sheet-up" class="button secondary small" type="button">シートを上へ</button>
+            <button id="sheet-down" class="button secondary small" type="button">シートを下へ</button>
+            <button id="sheet-remove" class="button text-button small" type="button">シートを削除</button>
+          </div>
+          <div class="tool-line export-actions">
+            <button id="excel-open" class="button primary small" type="button">Excel写真台帳を出力</button>
+            <button id="zip-open" class="button secondary small" type="button">リネーム写真をZIPで出力</button>
+          </div>
+          <p id="workspace-message" class="results-summary" role="status"></p>
+        </div>
         <ol id="photo-list" class="photo-list"></ol>
       </section>
     </main>
@@ -56,26 +95,30 @@
     <template id="photo-row">
       <li class="photo-card">
         <div class="photo-side">
-          <div class="thumbnail">
+          <button class="thumbnail" type="button" aria-label="写真を拡大">
             <span class="thumbnail-placeholder">プレビュー準備中</span>
             <img alt="" decoding="async" loading="lazy" hidden>
-          </div>
+          </button>
           <div class="order-controls">
-            <span class="position"></span>
+            <span class="position"></span><span class="drag-handle" draggable="true" title="ドラッグで写真を移動" aria-hidden="true">⠿</span>
             <button class="button icon-button" data-action="up" type="button" aria-label="上へ移動" title="上へ移動">↑</button>
             <button class="button icon-button" data-action="down" type="button" aria-label="下へ移動" title="下へ移動">↓</button>
           </div>
         </div>
         <div class="photo-body">
           <div class="photo-header">
+            <label class="photo-select"><input class="row-select" type="checkbox">選択</label>
             <h3 class="photo-name"></h3>
             <span class="badge photo-status"></span>
+            <label class="photo-adoption"><input class="row-adoption" type="checkbox" checked>台帳に採用</label>
           </div>
           <div class="photo-fields">
             <label>工事場所<input data-field="place" type="text" spellcheck="false" autocomplete="off"></label>
             <label>写真内容<input data-field="content" type="text" spellcheck="false" autocomplete="off"></label>
-            <label>状態<input data-field="condition" type="text" spellcheck="false" autocomplete="off"></label>
+            <label>状態<input data-field="condition" list="condition-options" type="text" spellcheck="false" autocomplete="off"></label>
+            <label>掲載シート<select class="row-sheet"></select></label>
           </div>
+          <p class="gallery-caption" hidden></p>
           <div class="photo-footer">
             <div class="photo-feedback">
               <p class="photo-message" hidden></p>
@@ -97,6 +140,76 @@
         </div>
       </li>
     </template>
+
+    <datalist id="condition-options">
+      <option value="交換前"><option value="交換中"><option value="交換後"><option value="新品"><option value="旧品">
+      <option value="施工前"><option value="施工中"><option value="施工後"><option value="状態なし"><option value="既設品"><option value="新設品">
+      <option value="取付前"><option value="取付後"><option value="取り付け前"><option value="取り付け後">
+      <option value="撤去前"><option value="撤去後"><option value="取外し前"><option value="取外し後"><option value="取り外し前"><option value="取り外し後">
+      <option value="作業前"><option value="作業中"><option value="作業後"><option value="設置前"><option value="設置後"><option value="交換完了">
+    </datalist>
+    <dialog id="bulk-dialog" aria-labelledby="bulk-title">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="bulk-title">一括編集</h2><button id="bulk-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <p id="bulk-target"></p>
+        <div class="tool-line">
+          <label>変更対象<select id="bulk-field"><option value="place">工事場所</option><option value="content">写真内容</option><option value="condition">状態</option><option value="adopted">台帳への採用</option><option value="sheet">掲載シート</option></select></label>
+          <label id="bulk-operation-label">操作<select id="bulk-operation"><option value="">変更しない</option><option value="set">指定した値に変更</option><option value="clear">空欄にする</option><option value="replace">文字列を検索・置換</option></select></label>
+        </div>
+        <label id="bulk-sheet-label" hidden>振り分け先<select id="bulk-sheet"></select></label>
+        <label id="bulk-adopt-label" hidden>採用・不採用<select id="bulk-adopt"><option value="">変更しない</option><option value="accepted">採用</option><option value="rejected">不採用</option></select></label>
+        <label id="bulk-find-label" hidden>検索する文字列<input id="bulk-find" type="text"></label>
+        <label id="bulk-value-label" hidden>入力する値<input id="bulk-value" type="text"></label>
+        <div class="dialog-actions"><button id="bulk-apply" class="button primary" type="button" disabled>適用</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="zip-dialog" aria-labelledby="zip-title">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="zip-title">ZIP出力の確認</h2><button id="zip-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <div class="tool-line">
+          <label>対象写真<select id="zip-target"><option value="">全写真</option><option value="accepted">採用写真のみ</option><option value="rejected">不採用写真のみ</option></select></label>
+          <label>フォルダ<select id="zip-folders"><option value="">同じフォルダにまとめる</option><option value="sheet">掲載シートごとに分ける</option></select></label>
+        </div>
+        <p id="zip-count" class="results-summary"></p>
+        <ol id="zip-entries" class="zip-entries"></ol>
+        <p id="zip-message" class="results-summary" role="status"></p>
+        <div class="dialog-actions"><button id="zip-save" class="button primary" type="button">ZIPをダウンロード</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="excel-dialog" aria-labelledby="excel-title">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="excel-title">Excel出力の確認</h2><button id="excel-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <p id="excel-count"></p>
+        <ul id="excel-pages" class="export-list"></ul>
+        <p id="excel-check" class="results-summary"></p>
+        <p id="excel-message" class="results-summary" role="status"></p>
+        <div class="dialog-actions"><button id="excel-save" class="button primary" type="button">Excelをダウンロード</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="sheet-dialog" aria-labelledby="sheet-title">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="sheet-title">掲載シート</h2><button id="sheet-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <label>シート名<input id="sheet-name" type="text" autocomplete="off"></label>
+        <p id="sheet-error" class="import-message" role="status"></p>
+        <div class="dialog-actions"><button id="sheet-save" class="button primary" type="button">保存</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="preview-dialog" aria-labelledby="preview-title">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="preview-title">写真の確認</h2><button id="preview-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <p id="preview-caption" class="crop-file"></p>
+        <img id="preview-image" alt="工事写真">
+        <div class="preview-controls tool-line">
+          <button id="preview-prev" class="button secondary" type="button">← 前の写真</button>
+          <label class="photo-adoption"><input id="preview-adoption" type="checkbox">台帳に採用</label>
+          <button id="preview-next" class="button secondary" type="button">次の写真 →</button>
+        </div>
+      </div>
+    </dialog>
 
     <dialog id="crop-dialog" aria-labelledby="crop-title">
       <div class="dialog-inner">
