@@ -5,144 +5,178 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
     <title>工事写真整理</title>
-    <script type="module" crossorigin src="./assets/index-CRf_C40Q.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DKY2Npri.css">
+    <script type="module" crossorigin src="./assets/index-CW2GWkdf.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-znji9W-T.css">
   </head>
-  <body>
+  <body data-work-step="import">
     <header class="site-header">
       <div class="container header-inner">
         <div class="brand"><span class="brand-icon" aria-hidden="true"></span>工事写真整理</div>
+        <nav class="work-steps" aria-label="作業工程">
+          <button type="button" data-work-step="import" aria-current="step"><span>1</span>写真を取り込む</button>
+          <button type="button" data-work-step="organize" disabled><span>2</span>写真を整理する</button>
+          <button type="button" data-work-step="save" disabled><span>3</span>確認して保存する</button>
+        </nav>
         <span class="privacy"><span class="lock-icon" aria-hidden="true"></span>ブラウザ内処理</span>
       </div>
     </header>
 
-    <main class="container">
-      <div class="intro">
-        <h1>工事写真整理</h1>
-        <p>写真を読み取り、編集・選別して工事写真台帳を作成します。</p>
-      </div>
-
-      <nav class="work-steps" aria-label="作業ステップ">
-        <a href="#import-step"><span>1</span>写真取り込み</a>
-        <a href="#edit-step"><span>2</span>整理・編集</a>
-        <a href="#output-bar"><span>3</span>プレビュー・出力</a>
-      </nav>
-
-      <section id="import-step" class="import-panel" aria-labelledby="import-title" tabindex="-1">
-        <h2 id="import-title">写真の取り込み</h2>
-        <div id="drop-zone" class="drop-zone">
-          <span class="upload-icon" aria-hidden="true"><span>↑</span></span>
-          <div class="drop-copy">
-            <strong>写真をここにドロップ</strong>
-            <p>JPG、JPEG、PNG · 複数選択可</p>
-          </div>
-          <button id="pick-files" class="button primary" type="button">写真を選択</button>
-          <input id="file-picker" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>
+    <main class="container app-main">
+      <section id="import-step" class="narrow-step" data-step-panel="import" aria-labelledby="import-title">
+        <div class="page-heading">
+          <h1 id="import-title" tabindex="-1">写真を取り込む</h1>
+          <p>写真を追加すると、看板の文字を読み取れます。写真と読み取り結果は、このブラウザ内で処理します。</p>
         </div>
-        <p id="import-message" class="import-message" role="status" hidden></p>
-      </section>
-
-      <section class="common-place" aria-labelledby="common-place-title">
-        <h2 id="common-place-title">工事場所（共通設定）</h2>
-        <div class="tool-line">
-          <label class="common-place-field">工事場所<input id="common-place" type="text" autocomplete="off"></label>
-          <label>適用対象<select id="common-place-scope">
-            <option value="all" selected>全写真</option>
-            <option value="adopted">採用写真のみ</option>
-            <option value="sheet">現在の掲載シート</option>
-            <option value="selected">選択した写真</option>
-          </select></label>
-          <button id="common-place-apply" class="button primary" type="button" disabled>一括反映</button>
-        </div>
-        <div class="common-place-feedback">
-          <span id="common-place-count" role="status">対象 0 枚</span>
-          <button id="common-place-suggestion" class="button text-button small" type="button" hidden></button>
-        </div>
-      </section>
-
-      <section id="edit-step" class="results" aria-labelledby="results-title" tabindex="-1">
-        <div class="results-heading">
-          <div class="results-title">
-            <h2 id="results-title">整理・編集</h2>
-            <span id="photo-count" class="count">0 枚</span>
-          </div>
-          <div class="tool-line">
-            <button id="add-files" class="button secondary" type="button">写真を追加</button>
-            <button id="read-all" class="button secondary" type="button" disabled>まとめて読み取る</button>
-          </div>
-        </div>
-        <p id="results-summary" class="results-summary" role="status"></p>
-        <div id="empty-state" class="empty-state">
-          <span class="empty-icon" aria-hidden="true"><span></span></span>
-          <p>取り込んだ写真がここに表示されます</p>
-        </div>
-        <div id="workspace-tools" class="workspace-tools" hidden>
-          <div class="sheet-bar">
-            <div id="sheet-tabs" class="sheet-tabs" role="group" aria-label="表示する掲載シート"></div>
-            <button id="sheet-new" class="button secondary small" type="button">＋ シート追加</button>
-            <details id="sheet-settings">
-              <summary>シート管理</summary>
-              <div id="sheet-controls" class="tool-line">
-                <label>管理するシート<select id="sheet-manage"></select></label>
-                <button id="sheet-rename" class="button secondary small" type="button">名前を変更</button>
-                <button id="sheet-up" class="button secondary small" type="button">シートを上へ</button>
-                <button id="sheet-down" class="button secondary small" type="button">シートを下へ</button>
-                <button id="sheet-remove" class="button text-button small" type="button">シートを削除</button>
-              </div>
-            </details>
-          </div>
-          <div class="tool-line mode-switch" aria-label="表示モード">
-            <button data-mode="edit" class="button secondary small" type="button" aria-pressed="true">編集一覧</button>
-            <button data-mode="gallery" class="button secondary small" type="button" aria-pressed="false">写真一覧</button>
-            <button data-mode="sheet" class="button secondary small" type="button" aria-pressed="false">シート別表示</button>
-            <button data-mode="classify" class="button secondary small" type="button" aria-pressed="false">グループ分類</button>
-            <label id="density-label">表示密度<select id="density"><option value="compact">コンパクト</option><option value="standard" selected>標準</option><option value="large">大きめ</option></select></label>
-            <label id="group-label" hidden><input id="group-similar" type="checkbox" checked>同種写真をまとめる</label>
-          </div>
-          <div class="tool-line filters">
-            <label>検索対象<select id="search-field"><option value="">すべての項目</option><option value="place">工事場所</option><option value="content">写真内容</option><option value="condition">状態</option></select></label>
-            <label>検索<input id="search" type="search" autocomplete="off"></label>
-            <label>読み取り<select id="ocr-filter"><option value="">すべて</option><option value="waiting">OCR未実施</option><option value="review">要確認</option></select></label>
-            <label>採用<select id="adoption-filter"><option value="">すべて</option><option value="accepted">採用のみ</option><option value="rejected">不採用のみ</option></select></label>
-            <label>空欄<select id="blank-filter"><option value="">指定なし</option><option value="place">工事場所</option><option value="content">写真内容</option><option value="condition">状態</option></select></label>
-          </div>
-          <div class="tool-line">
-            <button id="sort-condition" class="button secondary small" type="button" title="表示中の写真を掲載シート・写真内容ごとに並べ替えます">表示中を状態順に並べ替え</button>
-          </div>
-        </div>
-        <p id="no-matching-photos" class="empty-state" hidden>表示条件に該当する写真はありません。</p>
-        <section id="classification" class="classification" aria-labelledby="content-groups-title" hidden>
-          <div class="classification-pane">
-            <div class="classification-heading">
-              <div>
-                <h3 id="content-groups-title">写真内容のグループ</h3>
-                <p id="classification-scope" class="classification-scope" role="status"></p>
-              </div>
-              <button id="auto-sheets-open" class="button secondary small" type="button">写真内容からシートを作成</button>
+        <div class="import-panel">
+          <div id="drop-zone" class="drop-zone">
+            <span class="upload-icon" aria-hidden="true"><span>↑</span></span>
+            <div class="drop-copy">
+              <strong>写真をここにドロップ</strong>
+              <p>JPG、JPEG、PNG · 複数選択できます</p>
             </div>
-            <div id="content-groups" class="content-groups"></div>
-            <p id="classification-empty" class="results-summary" hidden>表示条件に該当する写真はありません。</p>
+            <button id="pick-files" class="button primary" type="button">写真を選択する</button>
+            <input id="file-picker" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>
           </div>
-          <div class="classification-pane classification-sheet-pane">
-            <h3>掲載シート</h3>
-            <p id="classification-count" class="results-summary" role="status"></p>
-            <p id="classification-no-sheets" class="results-summary">掲載シートがまだありません。</p>
-            <p id="classification-merge-help" class="classification-scope">シート名で表示を切り替え、チェックで統合元を選びます。</p>
-            <ul id="classification-sheets" class="classification-sheets"></ul>
-            <button id="merge-sheets-open" class="button secondary small" type="button" disabled>選択したシートを統合</button>
+          <label class="checkbox-setting"><input id="auto-read" type="checkbox" checked>取り込んだ写真を自動で読み取る</label>
+          <p id="import-message" class="import-message" role="status" hidden></p>
+        </div>
+        <div id="import-overview" hidden>
+          <section class="stage-card ocr-overview" aria-labelledby="ocr-overview-title">
+            <h2 id="ocr-overview-title">読み取り状況</h2>
+            <p id="results-summary" class="results-summary" role="status"></p>
+            <progress id="import-progress" aria-label="写真全体の読み取り進捗" value="0" max="1"></progress>
+            <dl class="stage-metrics">
+              <div><dt>取り込み</dt><dd id="import-total">0 枚</dd></div>
+              <div><dt>読み取り済み</dt><dd id="import-read">0 枚</dd></div>
+              <div><dt>要確認</dt><dd id="import-review">0 枚</dd></div>
+              <div><dt>読み取り失敗</dt><dd id="import-error">0 枚</dd></div>
+            </dl>
+            <div class="tool-line ocr-controls">
+              <button id="read-all" class="button secondary small" type="button" disabled>未処理の写真を読み取る</button>
+              <details id="ocr-actions" hidden>
+                <summary>読み直し</summary>
+                <div class="tool-line">
+                  <button id="retry-review" class="button secondary small" type="button" disabled>要確認の写真を読み直す</button>
+                  <button id="retry-error" class="button secondary small" type="button" disabled>失敗した写真を読み直す</button>
+                </div>
+              </details>
+            </div>
+          </section>
+          <section class="stage-card common-place" aria-labelledby="common-place-title">
+            <h2 id="common-place-title">工事場所の共通設定</h2>
+            <button id="common-place-suggestion" class="button text-button small" type="button" hidden></button>
+            <div class="tool-line">
+              <label class="common-place-field">工事場所<input id="common-place" type="text" autocomplete="off"></label>
+              <label>適用対象<select id="common-place-scope">
+                <option value="all" selected>全写真</option>
+                <option value="adopted">採用写真のみ</option>
+                <option value="sheet">現在の掲載シート</option>
+                <option value="selected">選択した写真</option>
+              </select></label>
+              <button id="common-place-apply" class="button secondary" type="button" disabled>一括反映</button>
+            </div>
+            <div class="common-place-feedback"><span id="common-place-count" role="status">対象 0 枚</span></div>
+          </section>
+          <div class="step-actions">
+            <div id="import-feedback"></div>
+            <button id="start-organizing" data-work-step="organize" class="button primary" type="button" disabled>写真の整理へ進む <span aria-hidden="true">→</span></button>
           </div>
+        </div>
+      </section>
+
+      <section id="edit-step" class="results" data-step-panel="organize" aria-labelledby="results-title" hidden>
+        <div class="results-heading">
+          <h1 id="results-title" tabindex="-1">写真を整理する</h1>
+          <p id="organize-ocr-status" class="results-summary" role="status" hidden></p>
+          <button id="add-files" class="button secondary" type="button">＋ 写真を追加</button>
+        </div>
+        <div class="organize-grid">
+          <aside class="organize-navigation" aria-label="表示する写真">
+            <div class="photo-folders" role="group" aria-label="写真の絞り込み">
+              <button class="folder-button" type="button" data-photo-scope="all" aria-pressed="true"><span>全写真</span><span id="photo-count" class="folder-count">0 枚</span></button>
+              <button class="folder-button" type="button" data-photo-scope="review" aria-pressed="false"><span>要確認</span><span id="folder-review-count" class="folder-count">0 枚</span></button>
+              <button class="folder-button" type="button" data-photo-scope="rejected" aria-pressed="false"><span>不採用</span><span id="folder-rejected-count" class="folder-count">0 枚</span></button>
+            </div>
+            <div class="sheet-bar">
+              <div class="sheet-nav-heading">
+                <h2>掲載シート</h2>
+                <button id="sheet-new" class="button text-button small" type="button" aria-label="空の掲載シートを追加">＋ 追加</button>
+              </div>
+              <div id="sheet-tabs" class="sheet-tabs" role="group" aria-label="表示する掲載シート"></div>
+              <button id="sheet-settings-open" class="button secondary small" type="button" disabled>シート管理</button>
+            </div>
+          </aside>
+          <div class="photo-library">
+            <div id="workspace-tools" class="workspace-tools">
+              <div class="library-toolbar">
+                <input id="search" type="search" placeholder="写真内容・場所・ファイル名で検索" aria-label="写真を検索" autocomplete="off">
+                <div class="mode-switch" role="group" aria-label="写真の表示方法">
+                  <button data-mode="gallery" class="button small" type="button" aria-pressed="true">写真表示</button>
+                  <button data-mode="edit" class="button small" type="button" aria-pressed="false">詳細表示</button>
+                </div>
+              </div>
+              <div class="library-options">
+                <details id="advanced-filters">
+                  <summary>絞り込み・表示設定</summary>
+                  <div class="tool-line filters">
+                    <label>検索対象<select id="search-field"><option value="">すべての項目</option><option value="place">工事場所</option><option value="content">写真内容</option><option value="condition">状態</option></select></label>
+                    <label>読み取り<select id="ocr-filter"><option value="">すべて</option><option value="waiting">未処理</option><option value="review">要確認・失敗</option><option value="error">失敗のみ</option><option value="read">読み取り済み</option></select></label>
+                    <label>採用<select id="adoption-filter"><option value="">すべて</option><option value="accepted">採用のみ</option><option value="rejected">不採用のみ</option></select></label>
+                    <label>空欄<select id="blank-filter"><option value="">指定なし</option><option value="place">工事場所</option><option value="content">写真内容</option><option value="condition">状態</option></select></label>
+                    <label>まとめ方<select id="group-by"><option value="content" selected>写真内容</option><option value="sheet">掲載シート</option><option value="similar">場所・内容・状態</option><option value="none">まとめない</option></select></label>
+                    <label>表示密度<select id="density"><option value="compact">コンパクト</option><option value="standard" selected>標準</option><option value="large">大きめ</option></select></label>
+                  </div>
+                </details>
+                <button id="clear-filters" class="button text-button small" type="button" hidden>絞り込みを解除</button>
+              </div>
+            </div>
+            <div class="library-heading">
+              <div><h2 id="folder-title">全写真</h2><p id="visible-photo-count" role="status"></p></div>
+              <div class="tool-line library-buttons">
+                <button id="select-visible" class="button secondary small" type="button" title="絞り込みに該当する写真を選びます。折りたたんだグループも対象です。" aria-keyshortcuts="Control+A Meta+A">表示中を全選択</button>
+                <button id="sort-condition" class="button secondary small" type="button" title="表示中の写真を掲載シート・写真内容ごとに並べ替えます">状態順に並べ替え</button>
+                <button id="auto-sheets-open" class="button secondary small" type="button" disabled>分類候補を確認</button>
+              </div>
+            </div>
+            <p id="no-matching-photos" class="empty-state" hidden>表示条件に該当する写真はありません。</p>
+            <ol id="photo-list" class="photo-list" data-mode="gallery" data-density="standard"></ol>
+          </div>
+        </div>
+      </section>
+      <section id="save-step" class="narrow-step" data-step-panel="save" aria-labelledby="save-title" hidden>
+        <div class="page-heading">
+          <h1 id="save-title" tabindex="-1">確認して保存する</h1>
+        </div>
+        <section class="stage-card save-summary" aria-labelledby="save-summary-title">
+          <h2 id="save-summary-title">出力前の確認</h2>
+          <dl class="stage-metrics save-metrics">
+            <div><dt>全写真</dt><dd id="save-total">0 枚</dd></div>
+            <div><dt>採用</dt><dd id="save-adopted">0 枚</dd></div>
+            <div><dt>不採用</dt><dd id="save-rejected">0 枚</dd></div>
+            <div><dt>掲載シート</dt><dd id="save-sheets">0 シート</dd></div>
+            <div><dt>Excel出力予定</dt><dd id="save-pages">0 ページ</dd></div>
+            <div><dt>未分類</dt><dd id="save-unclassified">0 枚</dd></div>
+          </dl>
+          <p id="save-missing" class="save-check" role="status"></p>
+          <p id="save-no-adoption" class="save-check" hidden>台帳を作成するには、整理画面で写真を採用してください。</p>
         </section>
-        <ol id="photo-list" class="photo-list" data-density="standard"></ol>
+        <section class="stage-card save-methods" aria-labelledby="save-methods-title">
+          <h2 id="save-methods-title">プレビューと保存</h2>
+          <div id="save-output-actions"></div>
+        </section>
+        <div class="step-actions">
+          <button type="button" data-work-step="organize" class="button secondary">写真の整理へ戻る</button>
+          <div id="save-feedback"></div>
+        </div>
       </section>
     </main>
 
-    <footer id="output-bar" tabindex="-1" aria-label="写真の操作・プレビュー・出力">
+    <footer id="output-bar" tabindex="-1" aria-label="写真の操作・プレビュー・出力" hidden>
       <div id="selection-tools" class="selection-tools" role="group" aria-label="選択した写真の操作" hidden>
         <div class="container selection-inner">
           <div class="selection-context">
             <span id="selection-count" role="status"></span>
             <div class="selection-actions">
-              <button id="select-visible" class="button secondary small" type="button" title="検索・絞り込み・掲載シートに該当する写真を選択します。折りたたんだグループ内の写真も含みます。" aria-keyshortcuts="Control+A Meta+A">表示中を全選択</button>
               <button id="clear-selection" class="button text-button small" type="button" aria-keyshortcuts="Escape" hidden>選択を解除</button>
             </div>
           </div>
@@ -159,6 +193,7 @@
                 <summary class="button secondary small">その他の操作</summary>
                 <div class="selection-menu">
                   <button id="bulk-open" class="button secondary small" type="button">一括編集</button>
+                  <button id="retry-selected" class="button secondary small" type="button">選択した写真を読み直す</button>
                   <button id="move-selected-up" class="button secondary small" type="button">選択を上へ</button>
                   <button id="move-selected-down" class="button secondary small" type="button">選択を下へ</button>
                 </div>
@@ -172,46 +207,33 @@
           <div class="output-summary" role="status">
             <span id="adoption-count">全 0 枚 · 採用 0 枚 · 不採用 0 枚</span>
             <strong id="output-page-count">Excel 0 ページ</strong>
+            <button type="button" data-work-step="save" class="button text-button small">出力前の確認 <span aria-hidden="true">→</span></button>
           </div>
-          <div id="workspace-feedback" class="tool-line output-feedback" hidden>
+          <div id="organize-feedback"><div id="workspace-feedback" class="tool-line output-feedback" hidden>
             <p id="workspace-message" role="status"></p>
             <button id="undo" class="button secondary small" type="button" disabled>元に戻す</button>
-          </div>
+          </div></div>
         </div>
-        <div class="tool-line output-actions">
+        <div id="organize-output-actions"><div id="output-actions" class="tool-line output-actions">
           <button id="ledger-preview-open" class="button primary" type="button" disabled>台帳プレビュー</button>
           <button id="excel-open" class="button secondary output-format" type="button" disabled><span>工事写真台帳を作成</span><small>Excel形式（.xlsx）</small></button>
           <button id="zip-open" class="button secondary output-format" type="button" disabled><span>整理済み写真を保存</span><small>リネーム・フォルダ分類（ZIP）</small></button>
-        </div>
+        </div></div>
       </div>
     </footer>
 
     <template id="content-group-template">
-      <article class="content-group">
+      <li class="group-heading content-group">
         <input class="content-group-select" type="checkbox">
-        <details>
-          <summary>
-            <strong class="content-group-title"></strong>
-            <span class="content-group-count"></span>
-          </summary>
-          <div class="tool-line content-group-actions">
-            <button type="button" class="button secondary small content-adopt">グループを採用</button>
-            <button type="button" class="button secondary small content-reject">グループを不採用</button>
+        <button class="group-toggle" type="button" aria-expanded="true"><span class="group-chevron" aria-hidden="true"></span><strong class="content-group-title"></strong></button>
+        <span class="content-group-count"></span>
+        <details class="content-group-actions">
+          <summary>グループを操作</summary>
+          <div class="group-menu">
+            <button type="button" class="button secondary small content-adopt">まとめて採用</button>
+            <button type="button" class="button secondary small content-reject">まとめて不採用</button>
           </div>
-          <ul class="content-photo-list"></ul>
         </details>
-      </article>
-    </template>
-
-    <template id="content-photo-template">
-      <li class="content-photo" tabindex="-1">
-        <div class="thumbnail"><span class="thumbnail-placeholder">プレビューなし</span><img alt="" loading="lazy" decoding="async" hidden>
-          <button class="button secondary small photo-expand" type="button">拡大</button>
-        </div>
-        <label class="photo-select"><input type="checkbox" class="content-photo-select">選択</label>
-        <strong class="content-photo-name"></strong>
-        <span class="content-photo-metadata"></span>
-        <label class="photo-adoption"><input class="content-photo-adoption" type="checkbox">台帳に採用</label>
       </li>
     </template>
 
@@ -252,15 +274,19 @@
                 <span class="percentage" aria-hidden="true">0%</span>
               </div>
             </div>
+            <button class="button secondary small" data-action="read" type="button">自動で読む</button>
+          </div>
+          <div class="ocr-candidates" hidden></div>
+          <details class="photo-extra">
+            <summary>写真の操作</summary>
             <div class="photo-actions">
-              <button class="button secondary small" data-action="read" type="button">自動で読む</button>
-              <button class="button secondary small" data-action="crop" type="button">範囲指定</button>
+              <button class="button secondary small" data-action="crop" type="button">看板の範囲を指定</button>
               <button class="button text-button small" data-action="remove" type="button">一覧から外す</button>
             </div>
-          </div>
-          <details class="raw-ocr" hidden>
-            <summary>OCRテキストを表示</summary>
-            <pre></pre>
+            <details class="raw-ocr" hidden>
+              <summary>OCRテキストを表示</summary>
+              <pre></pre>
+            </details>
           </details>
         </div>
       </li>
@@ -327,7 +353,7 @@
       <div class="ledger-preview-inner">
         <div class="dialog-heading">
           <h2 id="ledger-preview-title">写真台帳プレビュー</h2>
-          <button id="ledger-preview-back" class="button secondary small" type="button">編集画面に戻る</button>
+          <button id="ledger-preview-back" class="button secondary small" type="button">写真の整理へ戻る</button>
         </div>
         <div class="tool-line ledger-preview-toolbar">
           <button id="ledger-preview-prev" class="button icon-button" type="button" aria-label="前のページ">←</button>
@@ -368,6 +394,25 @@
         <p id="auto-sheets-count" class="results-summary" role="status"></p>
         <ul id="auto-sheets-list" class="export-list"></ul>
         <div class="dialog-actions"><button id="auto-sheets-apply" class="button primary" type="button">確認して振り分ける</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="sheet-settings" aria-labelledby="sheet-settings-title">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="sheet-settings-title">掲載シートの管理</h2><button id="sheet-settings-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <div id="sheet-controls" class="tool-line">
+          <label>管理するシート<select id="sheet-manage"></select></label>
+          <button id="sheet-rename" class="button secondary small" type="button">名前を変更</button>
+          <button id="sheet-up" class="button secondary small" type="button">シートを上へ</button>
+          <button id="sheet-down" class="button secondary small" type="button">シートを下へ</button>
+          <button id="sheet-remove" class="button text-button small" type="button">シートを削除</button>
+        </div>
+        <section id="sheet-merge-section" aria-labelledby="sheet-merge-title" hidden>
+          <h3 id="sheet-merge-title">シートの統合</h3>
+          <p class="results-summary">統合元のシートにチェックを入れ、統合先を選びます。</p>
+          <ul id="classification-sheets" class="classification-sheets"></ul>
+          <button id="merge-sheets-open" class="button secondary small" type="button" disabled>選択したシートを統合</button>
+        </section>
       </div>
     </dialog>
 
