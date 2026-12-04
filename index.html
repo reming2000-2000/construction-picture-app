@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
     <title>工事写真整理</title>
-    <script type="module" crossorigin src="./assets/index-BEHBuNAk.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D8O-Rlsn.css">
+    <script type="module" crossorigin src="./assets/index-BKA7END-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D4Uykmh4.css">
   </head>
   <body data-work-step="import">
     <header class="site-header">
@@ -162,10 +162,10 @@
         </section>
         <section class="stage-card cover-panel" aria-labelledby="cover-panel-title">
           <div class="cover-panel-heading">
-            <h2 id="cover-panel-title">表紙</h2>
+            <h2 id="cover-panel-title">工事情報と表紙</h2>
             <label class="checkbox-setting"><input id="cover-enabled" type="checkbox">Excelに表紙を追加する（A4縦）</label>
           </div>
-          <div id="cover-controls" hidden>
+          <div id="cover-controls">
             <p id="cover-summary" class="selection-hint" role="status"></p>
             <button id="cover-open" class="button secondary small" type="button">表紙情報を入力・確認</button>
           </div>
@@ -343,13 +343,26 @@
       </div>
     </dialog>
 
+    <template id="export-name-template">
+      <fieldset class="export-name">
+        <legend>保存ファイル名</legend>
+        <div class="export-name-controls">
+          <label><input type="text" autocomplete="off" spellcheck="false"><span aria-hidden="true"></span></label>
+          <button class="button secondary small" type="button">自動名に戻す</button>
+        </div>
+        <output class="export-name-preview" hidden></output>
+        <p class="selection-hint" hidden></p>
+      </fieldset>
+    </template>
+
     <dialog id="zip-dialog" aria-labelledby="zip-title">
       <div class="dialog-inner">
         <div class="dialog-heading"><h2 id="zip-title">整理済み写真の保存</h2><button id="zip-close" class="button icon-button" type="button" aria-label="閉じる">×</button></div>
+        <div id="zip-name"></div>
         <div class="tool-line zip-settings">
           <label>対象写真<select id="zip-target"><option value="" selected>全写真（不採用写真も保存）</option><option value="accepted">採用写真のみ</option><option value="rejected">不採用写真のみ</option></select></label>
           <label class="zip-option"><input id="zip-folders" type="checkbox" checked>分類ごとにフォルダを分ける</label>
-          <label class="zip-option"><input id="zip-rename" type="checkbox" checked>ファイル名を変更する</label>
+          <label class="zip-option"><input id="zip-rename" type="checkbox" checked>写真のファイル名を変更する</label>
         </div>
         <p id="zip-original-note" class="results-summary" hidden>元の名前を使用します。保存先で使えない名前と重複だけを調整します。</p>
         <p id="zip-count" class="results-summary"></p>
@@ -414,6 +427,7 @@
         <div id="ledger-preview-scroll" tabindex="0" aria-label="A3横の印刷イメージ">
           <div id="ledger-preview-size"><div id="ledger-preview-paper"></div></div>
         </div>
+        <div id="ledger-preview-name"></div>
         <div class="dialog-actions ledger-preview-actions">
           <p id="ledger-preview-status" class="results-summary" role="status"></p>
           <button id="ledger-preview-edit-cover" class="button secondary" type="button" hidden>表紙を編集</button>
@@ -428,6 +442,7 @@
         <p id="excel-count"></p>
         <ul id="excel-pages" class="export-list"></ul>
         <p id="excel-check" class="results-summary"></p>
+        <div id="excel-name"></div>
         <p id="excel-message" class="results-summary" role="status"></p>
         <div class="dialog-actions"><button id="excel-save" class="button primary" type="button">Excelをダウンロード</button></div>
       </div>
